@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Surat Lamaran Kerja Formal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #eef1f4;
+      --surface: #ffffff;
+      --surface-subtle: #f7f8fa;
+      --ink-primary: #14213d;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent: #1b365d;
+      --accent-gold: #b08d57;
+      --border: #dde3ea;
+      --radius: 10px;
+      --shadow-soft: 0 10px 30px rgba(20, 33, 61, 0.06);
+      --shadow-paper: 0 18px 45px rgba(20, 33, 61, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: var(--ink-primary);
+      color: #ffffff;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--accent-gold);
+    }
+
+    .topbar-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar-brand h1 {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar-brand span {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-gold);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #9a7844;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-color: #cbd5e1;
+    }
+
+    .btn-light:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .workspace {
+      max-width: 1380px;
+      margin: 26px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .form-body {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 14px 16px;
+      margin: 0;
+    }
+
+    legend {
+      padding: 0 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .status-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Kertas Surat A4 Formal Elegan */
+    .preview-wrapper {
+      display: flex;
+      justify-content: center;
+    }
+
+    .letter-paper {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1060px;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 54px 62px;
+      box-shadow: var(--shadow-paper);
+      border-top: 6px solid var(--ink-primary);
+      position: relative;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.14rem;
+      line-height: 1.58;
+    }
+
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid var(--accent-gold);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+
+    .letter-sender-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .letter-sender-role {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .letter-contact-strip {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .letter-date-line {
+      text-align: right;
+      margin-bottom: 20px;
+      font-size: 1.08rem;
+    }
+
+    .letter-recipient {
+      margin-bottom: 18px;
+      line-height: 1.48;
+    }
+
+    .letter-subject {
+      margin: 14px 0 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .letter-greeting {
+      margin-bottom: 12px;
+    }
+
+    .letter-paragraph {
+      text-align: justify;
+      margin: 0 0 13px;
+      text-indent: 34px;
+    }
+
+    .biodata-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 18px;
+      font-size: 1.08rem;
+    }
+
+    .biodata-table td {
+      padding: 2.5px 6px 2.5px 0;
+      vertical-align: top;
+    }
+
+    .biodata-table td:first-child {
+      width: 185px;
+    }
+
+    .biodata-table td:nth-child(2) {
+      width: 18px;
+      text-align: center;
+    }
+
+    .letter-attachments {
+      margin: 10px 0 16px;
+      padding-left: 24px;
+      font-size: 1.05rem;
+    }
+
+    .letter-attachments li {
+      margin-bottom: 3px;
+    }
+
+    .letter-signature {
+      margin-top: 28px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .signature-box {
+      width: 250px;
+      text-align: left;
+    }
+
+    .signature-space {
+      height: 68px;
+    }
+
+    .signature-name {
+      font-weight: 700;
+      text-decoration: underline;
+      color: var(--ink-primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--ink-primary);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-gold);
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-paper);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .letter-paper {
+        padding: 36px 28px;
+        min-height: auto;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .topbar, .panel, .toast {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+        margin: 0;
+        padding: 0;
+        max-width: none;
+      }
+      .letter-paper {
+        box-shadow: none;
+        border-top: 4px solid #14213d;
+        padding: 20px 28px;
+        max-width: none;
+        font-size: 11.5pt;
+      }
+      .letter-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Aplikasi Surat Lamaran Kerja Formal</h1>
+      <span>Penyusunan data pelamar, posisi tujuan, dan narasi surat resmi secara real-time</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn-ghost" id="btnSample">Isi Contoh</button>
+      <button type="button" class="btn-ghost" id="btnReset">Reset</button>
+      <button type="button" class="btn-light" id="btnCopyText">Salin Teks</button>
+      <button type="button" class="btn-primary" id="btnPrint">Cetak / Simpan PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Formulir Lamaran Kerja">
+      <div class="panel-header">
+        <h2>Data &amp; Pengaturan Surat</h2>
+        <select id="toneSelect" aria-label="Gaya Bahasa" style="width: auto; padding: 5px 9px; font-size: 0.8rem;">
+          <option value="baku">Baku &amp; Klasik</option>
+          <option value="eksekutif">Eksekutif &amp; Ringkas</option>
+        </select>
+      </div>
+
+      <form class="form-body" id="applicationForm" autocomplete="off">
+        <fieldset>
+          <legend>1. Data Pelamar</legend>
+          <div class="field">
+            <label for="fullName">Nama Lengkap</label>
+            <input id="fullName" type="text" placeholder="Contoh: Raka Pratama Wijaya, S.Ak." />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="birthPlace">Tempat Lahir</label>
+              <input id="birthPlace" type="text" placeholder="Jakarta" />
+            </div>
+            <div class="field">
+              <label for="birthDate">Tanggal Lahir</label>
+              <input id="birthDate" type="date" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="education">Pendidikan Terakhir</label>
+              <input id="education" type="text" placeholder="S1 Akuntansi" />
+            </div>
+            <div class="field">
+              <label for="phone">Nomor Telepon / WA</label>
+              <input id="phone" type="tel" placeholder="0812-3456-7890" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Alamat Email</label>
+            <input id="email" type="email" placeholder="nama@email.com" />
+          </div>
+          <div class="field">
+            <label for="address">Alamat Domisili</label>
+            <textarea id="address" rows="2" placeholder="Jl. Merdeka No. 12, Kecamatan..., Kota..."></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Pekerjaan yang Diinginkan &amp; Tujuan</legend>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cityDate">Kota Surat</label>
+              <input id="cityDate" type="text" placeholder="Jakarta" />
+            </div>
+            <div class="field">
+              <label for="letterDate">Tanggal Surat</label>
+              <input id="letterDate" type="date" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="position">Posisi / Jabatan yang Dilamar</label>
+            <input id="position" type="text" placeholder="Senior Financial Analyst" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="company">Nama Perusahaan / Instansi</label>
+              <input id="company" type="text" placeholder="PT Nusantara Sejahtera Tbk" />
+            </div>
+            <div class="field">
+              <label for="sourceInfo">Sumber Lowongan</label>
+              <input id="sourceInfo" type="text" placeholder="situs resmi perusahaan" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="recipient">Kepada Yth. (Pejabat / Divisi)</label>
+            <input id="recipient" type="text" placeholder="Kepala Departemen Sumber Daya Manusia" />
+          </div>
+          <div class="field">
+            <label for="companyAddress">Alamat Perusahaan</label>
+            <textarea id="companyAddress" rows="2" placeholder="Gedung Graha Utama Lt. 15, Jl. Jend. Sudirman Kav. 28"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Narasi &amp; Lampiran</legend>
+          <div class="field">
+            <label for="highlight">Ringkasan Kompetensi / Pengalaman Utama</label>
+            <textarea id="highlight" rows="3" placeholder="Pengalaman 4 tahun dalam penyusunan laporan keuangan, analisis arus kas, dan audit internal."></textarea>
+          </div>
+          <div class="field">
+            <label for="attachments">Daftar Lampiran (pisahkan dengan koma atau baris baru)</label>
+            <textarea id="attachments" rows="3" placeholder="Daftar Riwayat Hidup (CV), Salinan Ijazah dan Transkrip Nilai, Sertifikat Kompetensi, Portofolio Kerja"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="status-note">Perubahan tersimpan otomatis di browser (localStorage).</div>
+      </form>
+    </section>
+
+    <section class="preview-wrapper" aria-label="Pratinjau Surat Lamaran">
+      <article class="letter-paper" id="letterPaper">
+        <header class="letter-header">
+          <div>
+            <h2 class="letter-sender-name" id="outSenderName">NAMA PELAMAR</h2>
+            <div class="letter-sender-role" id="outSenderRole">SURAT LAMARAN KERJA</div>
+          </div>
+          <div class="letter-contact-strip" id="outContactStrip">
+            <div>Alamat domisili pelamar</div>
+            <div>email@contoh.com &bull; 08xx-xxxx-xxxx</div>
+          </div>
+        </header>
+
+        <div class="letter-date-line" id="outDateLine">Kota, Tanggal</div>
+
+        <div class="letter-recipient">
+          <div>Kepada Yth.</div>
+          <div><strong id="outRecipient">Pimpinan / HRD</strong></div>
+          <div id="outCompany">Nama Perusahaan</div>
+          <div id="outCompanyAddress">Alamat Perusahaan</div>
+        </div>
+
+        <div class="letter-subject" id="outSubject">Perihal: Lamaran Pekerjaan — Posisi</div>
+
+        <div class="letter-greeting">Dengan hormat,</div>
+
+        <p class="letter-paragraph" id="outOpening"></p>
+
+        <table class="biodata-table" aria-label="Biodata Pelamar">
+          <tbody>
+            <tr>
+              <td>Nama Lengkap</td>
+              <td>:</td>
+              <td id="bioName">-</td>
+            </tr>
+            <tr>
+              <td>Tempat, Tanggal Lahir</td>
+              <td>:</td>
+              <td id="bioBirth">-</td>
+            </tr>
+            <tr>
+              <td>Pendidikan Terakhir</td>
+              <td>:</td>
+              <td id="bioEducation">-</td>
+            </tr>
+            <tr>
+              <td>Nomor Telepon / Email</td>
+              <td>:</td>
+              <td id="bioContact">-</td>
+            </tr>
+            <tr>
+              <td>Alamat Domisili</td>
+              <td>:</td>
+              <td id="bioAddress">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="letter-paragraph" id="outBody"></p>
+
+        <div id="outAttachmentsLabel" style="margin-bottom: 4px;">Sebagai bahan pertimbangan, bersama ini saya lampirkan:</div>
+        <ol class="letter-attachments" id="outAttachments"></ol>
+
+        <p class="letter-paragraph" id="outClosing"></p>
+
+        <div class="letter-signature">
+          <div class="signature-box">
+            <div>Hormat saya,</div>
+            <div class="signature-space"></div>
+            <div class="signature-name" id="outSignatureName">Nama Pelamar</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "formal_job_application_v1";
+
+    const DEFAULT_DATA = {
+      tone: "baku",
+      fullName: "Raka Pratama Wijaya, S.Ak.",
+      birthPlace: "Jakarta",
+      birthDate: "1998-05-14",
+      education: "Sarjana Akuntansi (S1)",
+      phone: "0812-3456-7890",
+      email: "raka.wijaya@email.com",
+      address: "Jl. Cempaka Putih Tengah No. 24, Jakarta Pusat",
+      cityDate: "Jakarta",
+      letterDate: new Date().toISOString().slice(0, 10),
+      position: "Senior Financial Analyst",
+      company: "PT Nusantara Sejahtera Tbk",
+      sourceInfo: "pengumuman resmi perusahaan",
+      recipient: "Kepala Departemen Sumber Daya Manusia",
+      companyAddress: "Gedung Graha Nusantara Lt. 18, Jl. Jend. Sudirman Kav. 45, Jakarta Selatan",
+      highlight: "memiliki pengalaman empat tahun dalam penyusunan laporan keuangan konsolidasi, analisis varians anggaran, serta koordinasi audit eksternal dengan tingkat ketelitian yang tinggi",
+      attachments: "Daftar Riwayat Hidup (CV)\nSalinan Ijazah dan Transkrip Nilai\nSertifikat Brevet A & B\nSurat Keterangan Pengalaman Kerja"
+    };
+
+    const EMPTY_DATA = {
+      tone: "baku",
+      fullName: "",
+      birthPlace: "",
+      birthDate: "",
+      education: "",
+      phone: "",
+      email: "",
+      address: "",
+      cityDate: "",
+      letterDate: new Date().toISOString().slice(0, 10),
+      position: "",
+      company: "",
+      sourceInfo: "",
+      recipient: "",
+      companyAddress: "",
+      highlight: "",
+      attachments: ""
+    };
+
+    const fields = Object.keys(DEFAULT_DATA);
+
+    function formatIndonesianDate(isoDate) {
+      if (!isoDate) return "........................";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const months = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const day = parseInt(parts[2], 10);
+      const month = months[parseInt(parts[1], 10) - 1] || parts[1];
+      const year = parts[0];
+      return `${day} ${month} ${year}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function readForm() {
+      const data = {};
+      fields.forEach((key) => {
+        const el = document.getElementById(key === "tone" ? "toneSelect" : key);
+        data[key] = el ? el.value.trim() : "";
+      });
+      return data;
+    }
+
+    function writeForm(data) {
+      fields.forEach((key) => {
+        const el = document.getElementById(key === "tone" ? "toneSelect" : key);
+        if (el) el.value = data[key] ?? "";
+      });
+    }
+
+    function renderLetter(data) {
+      const name = data.fullName || "Nama Pelamar";
+      const position = data.position || "Posisi yang Dilamar";
+      const company = data.company || "Perusahaan / Instansi Tujuan";
+      const recipient = data.recipient || "Pimpinan / HRD";
+      const city = data.cityDate || "Tempat";
+      const formattedDate = formatIndonesianDate(data.letterDate);
+      const source = data.sourceInfo || "informasi lowongan kerja resmi";
+
+      document.getElementById("outSenderName").textContent = name;
+      document.getElementById("outSenderRole").textContent = `LAMARAN KERJA \u2022 ${position}`;
+
+      const contactParts = [data.address, data.email, data.phone].filter(Boolean);
+      document.getElementById("outContactStrip").innerHTML = contactParts.length
+        ? contactParts.map((line) => `<div>${escapeHtml(line)}</div>`).join("")
+        : "<div>Lengkapi kontak pada formulir</div>";
+
+      document.getElementById("outDateLine").textContent = `${city}, ${formattedDate}`;
+      document.getElementById("outRecipient").textContent = recipient;
+      document.getElementById("outCompany").textContent = company;
+      document.getElementById("outCompanyAddress").textContent = data.companyAddress || "Alamat Instansi";
+      document.getElementById("outSubject").textContent = `Perihal: Lamaran Pekerjaan — ${position}`;
+
+      const birthText = [data.birthPlace, data.birthDate ? formatIndonesianDate(data.birthDate) : ""]
+        .filter(Boolean)
+        .join(", ") || "-";
+
+      const contactBio = [data.phone, data.email].filter(Boolean).join(" / ") || "-";
+
+      document.getElementById("bioName").textContent = data.fullName || "-";
+      document.getElementById("bioBirth").textContent = birthText;
+      document.getElementById("bioEducation").textContent = data.education || "-";
+      document.getElementById("bioContact").textContent = contactBio;
+      document.getElementById("bioAddress").textContent = data.address || "-";
+
+      const highlightClause = data.highlight
+        ? ` saya ${data.highlight.replace(/\.$/, "")}.`
+        : " saya berkomitmen memberikan kontribusi profesional secara terukur dan bertanggung jawab.";
+
+      if (data.tone === "eksekutif") {
+        document.getElementById("outOpening").textContent =
+          `Berdasarkan ${source}, saya mengajukan lamaran untuk menempati posisi ${position} di ${company}. Berikut adalah data diri singkat saya:`;
+        document.getElementById("outBody").textContent =
+          `Dengan latar belakang pendidikan ${data.education || "yang relevan"},${highlightClause} Saya siap beradaptasi dengan standar kerja serta target strategis perusahaan.`;
+        document.getElementById("outClosing").textContent =
+          `Demikian surat lamaran ini saya sampaikan. Atas perhatian dan kesempatan wawancara yang diberikan, saya mengucapkan terima kasih.`;
+      } else {
+        document.getElementById("outOpening").textContent =
+          `Sehubungan dengan adanya informasi mengenai ${source} di ${company}, melalui surat ini saya bermaksud mengajukan permohonan untuk dapat bergabung dan menempati posisi sebagai ${position}. Adapun identitas diri saya adalah sebagai berikut:`;
+        document.getElementById("outBody").textContent =
+          `Berbekal kualifikasi pendidikan ${data.education || "yang sesuai dengan kebutuhan jabatan"},${highlightClause} Besar harapan saya untuk dapat berkontribusi secara optimal bagi kemajuan ${company}.`;
+        document.getElementById("outClosing").textContent =
+          `Demikian surat lamaran pekerjaan ini saya buat dengan sebenarnya. Atas waktu, pertimbangan, serta kesempatan seleksi yang diberikan, saya menyampaikan terima kasih.`;
+      }
+
+      const rawAttachments = (data.attachments || "")
+        .split(/\n|,/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      const listEl = document.getElementById("outAttachments");
+      const labelEl = document.getElementById("outAttachmentsLabel");
+      if (rawAttachments.length) {
+        labelEl.style.display = "block";
+        listEl.style.display = "block";
+        listEl.innerHTML = rawAttachments.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+      } else {
+        labelEl.style.display = "none";
+        listEl.style.display = "none";
+        listEl.innerHTML = "";
+      }
+
+      document.getElementById("outSignatureName").textContent = name;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildPlainText(data) {
+      const paper = document.getElementById("letterPaper");
+      const bioRows = Array.from(paper.querySelectorAll(".biodata-table tr"))
+        .map((tr) => {
+          const cells = tr.querySelectorAll("td");
+          return `${cells[0].textContent.padEnd(24, " ")}: ${cells[2].textContent}`;
+        })
+        .join("\n");
+
+      const attachments = Array.from(paper.querySelectorAll("#outAttachments li"))
+        .map((li, idx) => `${idx + 1}. ${li.textContent}`)
+        .join("\n");
+
+      return [
+        document.getElementById("outDateLine").textContent,
+        "",
+        "Kepada Yth.",
+        document.getElementById("outRecipient").textContent,
+        document.getElementById("outCompany").textContent,
+        document.getElementById("outCompanyAddress").textContent,
+        "",
+        document.getElementById("outSubject").textContent,
+        "",
+        "Dengan hormat,",
+        "",
+        document.getElementById("outOpening").textContent,
+        "",
+        bioRows,
+        "",
+        document.getElementById("outBody").textContent,
+        "",
+        attachments ? `Lampiran:\n${attachments}` : "",
+        "",
+        document.getElementById("outClosing").textContent,
+        "",
+        "Hormat saya,",
+        "",
+        "",
+        document.getElementById("outSignatureName").textContent
+      ]
+        .filter((line, i, arr) => !(line === "" && arr[i - 1] === ""))
+        .join("\n");
+    }
+
+    function syncAndSave() {
+      const data = readForm();
+      renderLetter(data);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    document.getElementById("applicationForm").addEventListener("input", syncAndSave);
+    document.getElementById("toneSelect").addEventListener("change", syncAndSave);
+
+    document.getElementById("btnSample").addEventListener("click", () => {
+      writeForm(DEFAULT_DATA);
+      syncAndSave();
+      showToast("Contoh data lamaran dimuat.");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      writeForm(EMPTY_DATA);
+      syncAndSave();
+      showToast("Formulir dikosongkan.");
+    });
+
+    document.getElementById("btnCopyText").addEventListener("click", async () => {
+      const text = buildPlainText(readForm());
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Narasi surat berhasil disalin.");
+      } catch (_) {
+        showToast("Gagal menyalin otomatis; silakan blok teks surat.");
+      }
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => {
+      window.print();
+    });
+
+    (function init() {
+      let initial = DEFAULT_DATA;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) initial = { ...DEFAULT_DATA, ...JSON.parse(saved) };
+      } catch (_) {}
+      writeForm(initial);
+      renderLetter(initial);
+    })();
+  </script>
+</body>
+</html>
